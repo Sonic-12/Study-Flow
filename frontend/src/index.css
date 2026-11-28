@@ -18,3 +18,13 @@
 @keyframes ring { from { stroke-dashoffset: var(--len); } }
 .ring-arc { animation: ring 1.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ring-arc { animation: none; } }
+
+/* Flashcard flip */
+.fc-scene { perspective: 1200px; }
+.fc-inner { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.fc-flipped { transform: rotateY(180deg); }
+.fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fc-back { transform: rotateY(180deg); }
+@keyframes fc-in { from { opacity: 0; transform: translateY(10px); } }
+.fc-enter { animation: fc-in .4s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fc-inner { transition: none; } .fc-enter { animation: none; } }

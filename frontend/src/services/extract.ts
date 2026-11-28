@@ -14,12 +14,33 @@ async function loadPdf(file: File) {
   return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
 }
 
+/** Rebuilds readable lines from PDF text items; wrapped lines of one sentence are joined back together. */
+function joinLines(lines: string[]): string {
+  const out: string[] = [];
+  for (const raw of lines) {
+    const l = raw.replace(/[ \t]+/g, ' ').trim(); if (!l) continue;
+    const prev = out[out.length - 1];
+    if (prev && !/[.!?:;]$/.test(prev) && /^[a-z]/.test(l)) out[out.length - 1] = prev.endsWith('-') ? prev.slice(0, -1) + l : prev + ' ' + l;
+    else out.push(l);
+  }
+  return out.join('\n');
+}
+
 async function fromPdf(file: File): Promise<string> {
   const doc = await loadPdf(file);
   const pages: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const content = await (await doc.getPage(i)).getTextContent();
-    pages.push(content.items.map(it => ('str' in it ? it.str : '')).join(' '));
+    const lines: string[] = []; let cur = ''; let lastY: number | null = null;
+    for (const it of content.items) {
+      if (!('str' in it)) continue;
+      const y = it.transform[5] as number;
+      if (lastY !== null && Math.abs(y - lastY) > 2 && cur) { lines.push(cur); cur = ''; }
+      cur += (cur && !cur.endsWith(' ') && !it.str.startsWith(' ') ? ' ' : '') + it.str; lastY = y;
+      if (it.hasEOL) { lines.push(cur); cur = ''; lastY = null; }
+    }
+    if (cur) lines.push(cur);
+    pages.push(joinLines(lines));
   }
   return pages.join('\n\n');
 }

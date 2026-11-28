@@ -4,6 +4,7 @@ import type { Ctx } from '../../hooks/useWorkspace';
 import { Alert, Empty, Head, Spinner } from '../../components/ui';
 import { MAX_MB } from '../../services/limits';
 import { prepareMaterial } from '../../services/study';
+import { deleteFile, saveFile } from '../../services/files';
 import { SAMPLE_NAME, SAMPLE_TEXT } from '../../services/sample';
 import { today, uid } from '../../utils/dates';
 
@@ -22,6 +23,7 @@ export default function Materials({ ctx }: { ctx: Ctx }) {
       const m = await prepareMaterial(f.name, text, subj || null);
       if (ws.materials.some(x => x.text === text)) throw new Error('This content is already uploaded under another name.');
       update(w => ({ ...w, materials: [...w.materials, m], activity: [...w.activity, { id: uid(), date: today(), label: `Uploaded ${f.name}` }] }));
+      if (/\.pdf$/i.test(f.name)) saveFile(m.id, f).catch(() => { /* viewer will offer to attach the PDF again */ });
       setMsg({ k: 'ok', t: `Extracted ${text.length.toLocaleString()} characters and generated ${m.notes.length} note sections.` });
     } catch (e) { setMsg({ k: 'error', t: e instanceof Error ? e.message : 'Upload failed.' }); }
     finally { setBusy(false); if (ref.current) ref.current.value = ''; }
@@ -45,7 +47,7 @@ export default function Materials({ ctx }: { ctx: Ctx }) {
       {ws.materials.length === 0 ? <Empty icon={<FileText />} title="No materials yet" hint="Upload a lecture PDF or slide deck to generate notes, flashcards and quizzes." /> :
         <div className="space-y-3">{ws.materials.map(m => <div key={m.id} className="card flex items-center justify-between gap-3">
           <div className="min-w-0"><p className="truncate font-semibold">{m.name}</p><p className="text-xs text-slate-500">{m.text.length.toLocaleString()} characters, {m.chunks.length} chunks, {ws.subjects.find(s => s.id === m.subjectId)?.name ?? 'No subject'}</p></div>
-          <button className="btn-danger" aria-label={`Delete ${m.name}`} onClick={() => confirm(`Delete ${m.name} and its flashcards?`) && update(w => ({ ...w, materials: w.materials.filter(x => x.id !== m.id), cards: w.cards.filter(c => c.materialId !== m.id) }))}><Trash2 className="h-4 w-4" /></button></div>)}</div>}
+          <button className="btn-danger" aria-label={`Delete ${m.name}`} onClick={() => confirm(`Delete ${m.name} and its flashcards?`) && (deleteFile(m.id).catch(() => {}), update(w => ({ ...w, materials: w.materials.filter(x => x.id !== m.id), cards: w.cards.filter(c => c.materialId !== m.id) })))}><Trash2 className="h-4 w-4" /></button></div>)}</div>}
     </div>
   );
 }
