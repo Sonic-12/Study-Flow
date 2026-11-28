@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { classesNeeded, bunkBudget, stat } from './attendance';
+assert.equal(classesNeeded(17, 25, 75), 7);
+assert.equal((17 + 7) / (25 + 7), 0.75);
+assert.equal(classesNeeded(0, 0, 75), 0);
+assert.equal(classesNeeded(20, 25, 75), 0);
+assert.equal(classesNeeded(9, 10, 100), null);
+assert.equal(classesNeeded(0, 4, 75), 12);
+assert.equal(bunkBudget(18, 20, 75), 4);
+assert.equal(bunkBudget(15, 20, 75), 0);
+assert.equal(stat([]).pct, null);
+console.log('attendance tests passed');

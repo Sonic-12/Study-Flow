@@ -1,0 +1,32 @@
+{
+  "name": "study-flow-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "tsx src/utils/attendance.test.ts && tsx src/utils/engine.test.ts && tsx src/utils/render.test.tsx"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "lucide-react": "0.468.0",
+    "pdfjs-dist": "4.4.168",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "recharts": "2.15.0",
+    "tesseract.js": "5.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.17",
+    "tsx": "4.19.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}
